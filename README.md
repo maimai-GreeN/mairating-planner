@@ -4,7 +4,7 @@
 
 把你自己的成绩丢进去，填个目标 Rating，它告诉你**先推哪几首最划算、大概还要几 pc**。纯前端计算，成绩不出本机浏览器。
 
-**在线体验**：`https://OWNER.github.io/REPO/`（部署后把 `OWNER` / `REPO` 换成你的用户名与仓库名）
+**在线体验**：`<a href="https://maimai-GreeN.github.io/mairating-planner/
 **本地体验**：直接双击 `index.html`，手机浏览器打开也行
 
 ---
