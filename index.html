@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="舞萌 DX 2027 主题的单文件上分模拟器，基于水鱼查分器成绩做 B50 推分规划，纯前端、数据留在本机。">
+<title>舞萌上分模拟器 · DX 2027</title>
+<style>
+  /* 舞萌 DX 2027 主题：取自 2026-12-16 上线版本主视觉的玫红 / 蓝 / 青 / 黄绿三色。
+     仅用配色与几何元素致敬，不含官方立绘、曲绘或 Logo 素材 */
+  :root{
+    --bg:#f2187c; --bg2:#c81068;
+    --card:#fffafc; --card2:#fff0f7; --line:#ffc7de;
+    --pink:#f2187c; --blue:#2f6bff; --cyan:#2ba7d6;
+    --lime:#a8cf3c; --purple:#8a4bd6;
+    --txt:#3a1030; --sub:#8a5a78;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:14px 14px 60px;
+       background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.16) 0 2px,transparent 2px) 0 0/34px 34px,
+                   radial-gradient(circle at 70% 60%,rgba(168,207,60,.28) 0 3px,transparent 3px) 0 0/52px 52px,
+                   linear-gradient(165deg,#ff62a6 0%,var(--bg) 42%,var(--bg2) 100%);
+       background-attachment:fixed;
+       color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:25px;margin:8px 0 2px;color:#fff;letter-spacing:1px;
+     -webkit-text-stroke:1.5px var(--blue);
+     text-shadow:0 2px 0 var(--blue),0 4px 0 #173f9e,0 0 14px rgba(47,107,255,.45)}
+  .sub{color:#fff;font-size:12px;margin-bottom:12px;text-shadow:0 1px 3px rgba(120,0,60,.6)}
+  .verbar{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--blue);
+    border-radius:999px;padding:7px 12px;margin-bottom:10px;box-shadow:0 4px 0 #173f9e;font-size:12px;font-weight:700}
+  .verbar .y{color:var(--blue);font-size:16px;letter-spacing:1px}
+  .verbar .slogan27{color:var(--pink);margin-left:auto;white-space:nowrap;font-size:11px}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;display:block;background:var(--pink)}
+  .dots i:nth-child(2){background:var(--cyan)} .dots i:nth-child(3){background:var(--lime)}
+  .repoBar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .repoBar a{flex:1;min-width:96px;text-align:center;text-decoration:none;font-size:12px;font-weight:700;
+    background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:7px 8px;
+    box-shadow:0 3px 0 #173f9e}
+  section{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;
+    box-shadow:0 6px 0 rgba(160,10,80,.28)}
+  h2{font-size:15px;margin:0 0 10px;color:var(--blue)}
+  label{display:block;font-size:12px;color:var(--sub);margin:8px 0 4px}
+  input,textarea{width:100%;background:var(--card2);border:2px solid var(--line);border-radius:10px;
+    color:var(--txt);padding:11px;font-size:15px;outline:none}
+  input:focus,textarea:focus{border-color:var(--blue)}
+  textarea{height:110px;resize:vertical;font-size:12px;font-family:monospace}
+  button{background:linear-gradient(90deg,var(--blue),var(--pink));color:#fff;border:0;border-radius:10px;
+    padding:12px 14px;font-size:15px;font-weight:700;width:100%;margin-top:10px;
+    box-shadow:0 3px 0 rgba(120,10,70,.35)}
+  button.ghost{background:#fff;border:2px solid var(--blue);color:var(--blue);font-weight:600;box-shadow:none}
+  .mini{width:auto;padding:7px 12px;font-size:13px;margin:4px 6px 0 0;display:inline-block;
+    border-radius:10px;cursor:pointer;text-align:center;line-height:1.6}
+  .tip{font-size:11px;color:var(--sub);margin-top:8px}
+  .stat{display:flex;gap:8px;flex-wrap:wrap}
+  .stat div{flex:1;min-width:88px;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:19px;color:var(--blue)}
+  .stat span{font-size:11px;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--sub);font-weight:500}
+  td.gain{color:var(--pink);font-weight:700;white-space:nowrap}
+  .pill{display:inline-block;background:#e7f0ff;border-radius:6px;padding:1px 6px;font-size:11px;color:var(--blue)}
+  .box{background:var(--card2);border:2px dashed var(--lime);border-radius:12px;padding:12px;margin-top:10px;font-size:12px;line-height:1.8}
+  .sponsor{background:linear-gradient(135deg,#fff0f7,#e9f4ff);border:2px solid var(--pink)}
+  .slogan{font-size:16px;font-weight:700;color:var(--pink);margin:4px 0 8px}
+  .tiers button{background:#fff;border:2px solid var(--blue);color:var(--blue);box-shadow:none}
+  .warn{font-size:11px;color:#a3336b;line-height:1.7;margin-top:10px}
+  .hide{display:none}
+  #shareCard{background:linear-gradient(160deg,#e9f4ff,#fff0f7);border-radius:16px;padding:16px;margin-top:12px;
+    border:2px solid var(--blue);font-size:13px;line-height:1.9}
+  #shareCard b{color:var(--pink)}
+  .star{color:var(--lime);text-shadow:0 1px 0 #6b8c1e}
+  footer{text-align:center;color:#fff;font-size:11px;text-shadow:0 1px 3px rgba(120,0,60,.6);margin-top:18px}
+  footer a{color:#fff}
+</style>
+</head>
+<body>
+
+<div class="verbar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <span class="y">DX 2027</span>
+  <span class="slogan27">联结！拓展！社团！<span class="star">✦</span></span>
+</div>
+<h1>舞萌上分模拟器 <span class="star">✦</span></h1>
+<div class="sub">2027 主题 · 水鱼查分器成绩 · 单文件 · GitHub Pages / 本地直开</div>
+
+<div class="repoBar">
+  <a href="https://github.com/maimai-GreeN/mairating-planner" target="_blank" rel="noopener">⭐ 仓库</a>
+  <a href="https://maimai-GreeN.github.io/mairating-planner/" target="_blank" rel="noopener">🌐 在线体验</a>
+  <a href="https://github.com/maimai-GreeN/mairating-planner/issues" target="_blank" rel="noopener">💬 提 Issue</a>
+</div>
+
+<section>
+  <h2>① 放成绩进来</h2>
+  <label>方式 A：粘贴水鱼导出的 JSON（推荐，无跨域问题）</label>
+  <textarea id="jsonInput" placeholder='粘贴数组或 {"records":[...]} / {"scores":[...]} ...'></textarea>
+  <label>方式 B：选择手机/电脑里的 .json 文件</label>
+  <input type="file" id="file" accept=".json,application/json,text/plain">
+  <label><input type="checkbox" id="remember" style="width:auto"> 记住这次成绩（仅存本机浏览器）</label>
+  <button class="ghost" id="demoBtn">没数据？载入内置示例试试</button>
+
+  <div style="border-top:2px dashed var(--line);margin:14px 0 10px"></div>
+  <label>方式 C：在线拉自己的水鱼成绩（可选，公开 Pages 上通常被 CORS 拦）</label>
+  <input id="token" placeholder="只填你自己的水鱼 Import-Token / Bearer">
+  <button class="ghost" id="onlineBtn">拉取我的成绩</button>
+  <div class="tip">数据源固定为水鱼 <code>/api/maimaidxprober/player/records</code>。浏览器直连常被 CORS 拦，属正常现象，请用方式 A/B。只查自己、别批量刷、不绕风控；本仓库不提供代理服务。</div>
+</section>
+
+<section>
+  <h2>② 设定目标</h2>
+  <label>目标 Rating（如 15000）</label>
+  <input id="target" type="number" value="15000" inputmode="numeric">
+  <label>新曲关键词（逗号分隔，命中则归入 B15；留空=全部按旧曲 B35 简化算）</label>
+  <input id="newKeys" placeholder="例：CiRCLE, 新版本曲名片段">
+  <div class="tip">若成绩里自带 is_new / new 字段会优先采用。官方 B50 = 新曲最佳 15（B15）+ 旧曲最佳 35（B35）。<br><b>2027 口径</b>：从 2027 起「上一版本歌曲也算新曲」（2026 与 2027 曲目同算新曲），关键词里可把 2026 的曲名也填进去；本工具只做简化划分，不等同机台口径。</div>
+  <button id="runBtn">开始模拟上分</button>
+</section>
+
+<section id="outSec" class="hide">
+  <h2>③ 模拟结果</h2>
+  <div class="stat">
+    <div><b id="curRa">-</b><span>当前 Rating</span></div>
+    <div><b id="gap">-</b><span>还差</span></div>
+    <div><b id="needPc">-</b><span>预计 pc</span></div>
+  </div>
+  <div id="shareCard"></div>
+
+  <h2 style="margin-top:14px">性价比最高的推分清单</h2>
+  <div id="plan"></div>
+
+  <h2 style="margin-top:14px">B50 外潜力股（打到 100.5% 可挤进来）</h2>
+  <div id="outside"></div>
+  <div class="tip">单曲 Rating = ⌊定数 × min(达成率,100.5%) × 评级系数⌋ + AP 奖励 1；结果仅供练习规划，与机台官方显示可能有版本差异。</div>
+</section>
+
+<section class="sponsor">
+  <h2 style="color:var(--pink)">④ 请开发者打一局？</h2>
+  <div class="slogan">请开发者打1pc舞萌怎么样，最小档位1.5元（1pc）</div>
+  <div class="tiers">
+    <button class="mini" data-pc="1">1pc · 1.5元</button>
+    <button class="mini" data-pc="3">3pc · 4.5元</button>
+    <button class="mini" data-pc="10">10pc · 15元</button>
+  </div>
+  <div class="tip" id="tierTip">点档位复制一句备注文案，纯玩梗。在 GitHub 上点个 Star / 提个 Issue 也算请客～</div>
+
+  <div class="box">
+    <b style="color:var(--blue)">📦 关于本仓库</b><br>
+    单文件前端，无构建、无依赖、无后端、无收款码，也不收集任何成绩数据。把页面里的 <code>OWNER</code> / <code>REPO</code> 占位符换成你的 GitHub 用户名与仓库名，仓库链接、Pages 地址、Issue 入口就都能用了。<br>
+    <span style="color:var(--sub)">欢迎提 Issue 反馈口径问题，或 PR 补字段兼容 / 评级系数修正；请勿在 Issue、PR、截图里贴自己的 token 或完整成绩 JSON。</span>
+  </div>
+
+  <div class="warn">
+    纯个人自愿赞助，玩「一局街机钱」的梗；非官方充值、不对应游戏内 PC、不代打、不解锁功能、不影响结果。本仓库不放收款码、不接支付回调，档位按钮只复制一句备注文案。<br>
+    本工具只处理你本人授权/导出的成绩，数据留在本机浏览器，不上传第三方；曲库定数与成绩版权归原平台及社区维护者所有。<br>
+    页面为 <b>DX 2027 主题配色致敬</b>，仅用色块与几何元素，非官方界面，不含官方立绘、曲绘与 Logo 素材。
+  </div>
+</section>
+
+<footer>单文件 · 零依赖 · 数据不出本机 · <a href="https://github.com/OWNER/REPO" target="_blank" rel="noopener">GitHub</a> · MIT</footer>
+
+<script>
+/* ===== 评级系数表：达成率下限(%) -> 系数 ===== */
+const RANKS = [
+  [100.5,0.224],[100.4999,0.222],[100,0.216],[99.9999,0.214],
+  [99.5,0.211],[99,0.208],[98.9999,0.206],[98,0.203],[97,0.200],
+  [96.9999,0.176],[94,0.168],[90,0.152],[80,0.136],[79.9999,0.128],
+  [75,0.120],[70,0.112],[60,0.096],[50,0.080],[40,0.064],
+  [30,0.048],[20,0.032],[10,0.016],[0,0]
+];
+const STEPS = [97,98,99,99.5,100,100.5];
+const GUESS = {'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'7+':7.7,'8':8,'8+':8.7,
+  '9':9,'9+':9.7,'10':10,'10+':10.7,'11':11,'11+':11.7,'12':12,'12+':12.7,
+  '13':13,'13+':13.7,'14':14,'14+':14.7,'15':15};
+
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+const coef = ach => (RANKS.find(r => ach >= r[0]) || [0,0])[1];
+const singleRa = (ds, ach, ap) => Math.floor(ds * Math.min(ach,100.5) * coef(ach)) + (ap ? 1 : 0);
+
+/* ===== 兼容水鱼成绩与各种导出格式（字段别名容错） ===== */
+function normalize(rec){
+  const title = String(rec.title ?? rec.name ?? rec.song_name ?? rec.song?.title ?? rec.music?.title ?? '未知曲目');
+  const ach = num(rec.achievements ?? rec.achievement ?? rec.ach ?? rec.achievement_rate ?? rec.score);
+  let ds = num(rec.ds ?? rec.internal_level ?? rec.constant ?? rec.chart_constant ?? rec.level_value ?? rec.difficulty_value);
+  const level = String(rec.level ?? rec.diff ?? rec.difficulty_label ?? '');
+  let estimated = false;
+  if (ds === null || ds <= 0){
+    ds = GUESS[level] ?? num(level) ?? 0; estimated = true;
+  }
+  const fc = String(rec.fc ?? rec.full_combo ?? rec.combo_status ?? rec.clear_status ?? '').toLowerCase();
+  const ap = fc.includes('ap') || rec.ap === true || rec.all_perfect === true;
+  const isNew = rec.is_new === true || rec.new === true || rec.isNew === true;
+  return { title, ach: ach ?? 0, ds, level, ap, isNew, estimated };
+}
+function findArray(o, depth=0){
+  if (Array.isArray(o)) return o;
+  if (!o || typeof o !== 'object' || depth > 5) return null;
+  for (const k of ['records','scores','data','songs','music_data','list','result']){
+    const v = o[k];
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object'){ const f = findArray(v, depth+1); if (f) return f; }
+  }
+  for (const v of Object.values(o)){ const f = findArray(v, depth+1); if (f) return f; }
+  return null;
+}
+
+let RECORDS = [];
+function loadText(txt){
+  const arr = findArray(JSON.parse(txt));
+  if (!arr || !arr.length) throw new Error('没找到成绩数组');
+  RECORDS = arr.filter(x => x && typeof x === 'object').map(normalize).filter(r => r.ds > 0 && r.ach > 0);
+  if (!RECORDS.length) throw new Error('成绩里缺少 达成率/定数 字段');
+  if ($('remember').checked) try{ localStorage.setItem('mai_scores', txt.slice(0, 400000)); }catch(e){}
+  toast('已载入 ' + RECORDS.length + ' 条成绩');
+}
+function toast(msg){
+  let t = document.getElementById('toast');
+  if (!t){ t = document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:9;box-shadow:0 3px 0 #173f9e';
+    document.body.appendChild(t); }
+  t.textContent = msg; clearTimeout(t._h); t._h = setTimeout(()=>t.remove(), 2200);
+}
+
+/* ===== 在线拉取（仅水鱼、仅自己的 token） ===== */
+const DF_RECORDS = 'https://www.diving-fish.com/api/maimaidxprober/player/records';
+$('onlineBtn').onclick = async () => {
+  const tk = $('token').value.trim();
+  if (!tk) return toast('先填自己的水鱼 Import-Token / Bearer');
+  try{
+    const r = await fetch(DF_RECORDS, { headers: { 'Import-Token': tk } });
+    if (!r.ok) return toast('HTTP ' + r.status);
+    const j = await r.json();
+    $('jsonInput').value = JSON.stringify(j);
+    loadText($('jsonInput').value);
+  }catch(e){ toast('拉取失败（多为 CORS），改用粘贴 JSON / 选文件'); }
+};
+
+/* ===== 数据源交互 ===== */
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $('jsonInput').value = rd.result; try{ loadText(rd.result); }catch(err){ toast('解析失败：' + err.message); } };
+  rd.readAsText(f, 'utf-8');
+};
+$('demoBtn').onclick = () => {
+  const demo = [];
+  const names = ['生命不詳','Fraq','のだ','Glitter','Sqlupp','Knight Rider','Garakuta Doll Play','AMAZING MIGHTY!!!!'];
+  for (let i=0;i<60;i++){
+    const ds = 11.5 + (i % 11) * 0.3;
+    demo.push({ title: names[i % names.length] + ' #' + (i+1), ds: +ds.toFixed(1),
+      level: String(Math.floor(ds)) + (ds % 1 > .5 ? '+' : ''),
+      achievements: +(94 + (i * 7) % 6.4).toFixed(4), fc: i % 13 === 0 ? 'ap' : '',
+      is_new: i % 9 === 0 });
+  }
+  $('jsonInput').value = JSON.stringify(demo); loadText($('jsonInput').value);
+};
+try{ const c = localStorage.getItem('mai_scores'); if (c){ $('jsonInput').value = c; $('remember').checked = true; loadText(c); } }catch(e){}
+
+/* ===== 核心：B50 + 上分模拟 ===== */
+$('runBtn').onclick = () => {
+  if (!RECORDS.length){ try{ loadText($('jsonInput').value); }catch(e){ return toast('先放成绩进来'); } }
+  const target = num($('target').value) || 15000;
+  const keys = $('newKeys').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const rows = RECORDS.map((r,i) => {
+    const isNew = r.isNew || keys.some(k => r.title.includes(k));
+    return { ...r, i, isNew, ra: singleRa(r.ds, r.ach, r.ap) };
+  });
+  const group = a => a.sort((x,y)=>y.ra-x.ra);
+  const b15 = group(rows.filter(r=>r.isNew)).slice(0,15);
+  const b35 = group(rows.filter(r=>!r.isNew)).slice(0,35);
+  const b50 = [...b15, ...b35];
+  const cur = b50.reduce((s,r)=>s+r.ra,0);
+  const gap = Math.max(0, target - cur);
+  const inIds = new Set(b50.map(r=>r.i));
+
+  // 每首只取「最划算」的一个目标档位
+  const cand = [];
+  for (const r of b50){
+    const base = r.ra;
+    for (const a of STEPS){
+      if (a <= r.ach + 0.0001) continue;
+      const gain = singleRa(r.ds, a, r.ap) - base;
+      if (gain > 0) cand.push({ ...r, to:a, gain, kind:'推分' });
+    }
+    if (!r.ap && r.ach >= 100.5) cand.push({ ...r, to:r.ach, gain:1, kind:'拿 AP(+1)' });
+  }
+  cand.sort((a,b)=>b.gain-a.gain);
+  const plan = []; let acc = 0;
+  for (const c of cand){
+    if (acc >= gap) break;
+    if (plan.some(p=>p.i===c.i)) continue;
+    plan.push(c); acc += c.gain;
+  }
+  const shown = (plan.length ? plan : cand.slice(0,15));
+
+  // B50 外潜力股：理论 100.5% + AP
+  const outs = rows.filter(r=>!inIds.has(r.i)).map(r=>({
+    ...r, potential: singleRa(r.ds,100.5,true),
+    floorRa: r.isNew ? (b15.length>=15? b15[14].ra:0) : (b35.length>=35? b35[34].ra:0)
+  })).filter(r=>r.potential > r.floorRa)
+    .sort((a,b)=>(b.potential-b.floorRa)-(a.potential-a.floorRa)).slice(0,10);
+
+  /* 渲染 */
+  $('outSec').classList.remove('hide');
+  $('curRa').textContent = cur; $('gap').textContent = gap;
+  $('needPc').textContent = gap ? (acc >= gap ? (plan.length || '—') : plan.length + '+') : 0;
+  const est = rows.filter(r=>r.estimated).length;
+  $('shareCard').innerHTML = `当前 <b>${cur}</b> → 目标 <b>${target}</b>，缺口 <b>${gap}</b>。<br>` +
+    `按清单推 <b>${plan.length}</b> 首（约 ${plan.length} pc），累计约 +${acc} Ra` +
+    (acc < gap ? `；<b>样本内已榨干</b>，还差 ${gap-acc}，得去打新曲或更高定数。` : '，即可补上缺口。') + `<br>` +
+    `<span style="color:var(--sub);font-size:11px">B15 ${b15.length} 首 / B35 ${b35.length} 首` +
+    (est ? ` · ${est} 首定数由等级估算` : '') + ` · 数据仅存本机</span>`;
+
+  const tbl = (list, cols) => list.length
+    ? '<table><tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr>' +
+      list.map(r=>rowsHtml(r)).join('') + '</table>'
+    : '<div class="tip">暂无结果，目标可能已经达成或成绩样本太少。</div>';
+  function rowsHtml(r){
+    if (r.kind) return `<tr><td>${esc(r.title)}<br><span class="pill">${r.isNew?'B15':'B35'} · ${r.ds}</span></td>`+
+      `<td>${r.ach.toFixed(2)}%<br>→ ${r.kind==='推分'?r.to+'%':'AP+1'}</td><td class="gain">+${r.gain}</td></tr>`;
+    return `<tr><td>${esc(r.title)}<br><span class="pill">${r.isNew?'B15':'B35'} · ${r.ds}</span></td>`+
+      `<td>现 ${r.ach.toFixed(2)}%<br>理论 ${r.potential}</td><td class="gain">+${r.potential-r.floorRa}</td></tr>`;
+  }
+  const esc = s => String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('plan').innerHTML = tbl(shown, ['曲目','达成率','增量']);
+  $('outside').innerHTML = tbl(outs, ['曲目','对比','可涨']);
+};
+
+/* ===== 赞助玩梗（只复制文案，不接支付） ===== */
+const SLOGAN = '请开发者打1pc舞萌怎么样，最小档位1.5元（1pc）';
+document.querySelectorAll('.tiers button[data-pc]').forEach(b=>{
+  b.onclick = () => {
+    const pc = +b.dataset.pc, txt = `${SLOGAN} —— 我选 ${pc}pc（${(pc*1.5).toFixed(1)}元），纯请客玩梗，不用回礼～`;
+    navigator.clipboard?.writeText(txt).then(()=>toast('备注文案已复制'),()=>toast(txt));
+    $('tierTip').textContent = '已复制：' + txt;
+  };
+});
+</script>
+</body>
+</html>

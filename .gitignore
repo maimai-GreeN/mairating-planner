@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+
+# 别把私人文件推上来
+pay.png
+*收款码*
+*_群内版.html
+*.token
+*.env
